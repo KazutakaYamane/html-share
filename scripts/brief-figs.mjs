@@ -17,8 +17,10 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const GOLD = '#f0b21f';
-const GOLD_DEEP = '#8a5a00';
 const MUT = '#767680';
+// 文字の色はテーマの変数で塗る。16 進の直書きはダークテーマで暗い面に沈む
+const TEXT_MUT = 'var(--mut, #767680)';
+const TEXT_WARN = 'var(--gold-deep, #8a5a00)';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -37,7 +39,7 @@ function fit(s, size, max, where) {
 }
 
 function T(x, y, size, s, { cls = 'on-light', w = 400, anchor = 'middle', fill = null } = {}) {
-  const c = fill ? `fill="${fill}"` : `class="${cls}"`;
+  const c = fill ? `class="${cls}" style="fill:${fill}"` : `class="${cls}"`;
   return `<text ${c} x="${r(x)}" y="${r(y)}" font-size="${size}" font-weight="${w}" text-anchor="${anchor}">${esc(s)}</text>`;
 }
 const r = (n) => Math.round(n * 10) / 10;
@@ -80,16 +82,16 @@ export function gate({ label = '関所の図', lanes, legend = ['危ない操作
         T(380, cy + 5, 15, fit(ln.note ?? '全部ここで止まる', 15, 460, 'レーンの説明'), { anchor: 'start' }));
     } else if (ln.gate === 'model') {
       w.push(R('s-deep', 300, cy - 30, 56, 60), T(328, cy + 5, 14, fit(ln.gateLabel ?? '審査', 14, 50, '関所'), { cls: 'on-deep', w: 700 }),
-        dot(384, cy, 8), dot(408, cy, 8), dot(432, cy, 8), T(452, cy + 5, 15, fit(ln.note ?? '通る', 15, 380, 'レーンの説明'), { anchor: 'start', fill: MUT }),
+        dot(384, cy, 8), dot(408, cy, 8), dot(432, cy, 8), T(452, cy + 5, 15, fit(ln.note ?? '通る', 15, 380, 'レーンの説明'), { anchor: 'start', fill: TEXT_MUT }),
         L(`M328,${cy + 32} L328,${cy + 46} L470,${cy + 46}`), dot(486, cy + 46, 8, 'warn'),
-        T(502, cy + 51, 15, fit(ln.divert ?? '人へ', 15, 330, '回す先'), { anchor: 'start', fill: GOLD_DEEP, w: 700 }));
+        T(502, cy + 51, 15, fit(ln.divert ?? '人へ', 15, 330, '回す先'), { anchor: 'start', fill: TEXT_WARN, w: 700 }));
     } else {
       w.push(dashedRect(300, cy - 30, 56, 60), dot(384, cy, 8), dot(408, cy, 8, 'warn'), dot(432, cy, 8),
-        T(452, cy + 5, 15, fit(ln.note ?? '危険も通る', 15, 380, 'レーンの説明'), { anchor: 'start', fill: GOLD_DEEP, w: 700 }));
+        T(452, cy + 5, 15, fit(ln.note ?? '危険も通る', 15, 380, 'レーンの説明'), { anchor: 'start', fill: TEXT_WARN, w: 700 }));
     }
   });
   let ly = 16 + n * 92 + 8;
-  if (legend) w.push(dot(210, ly, 8, 'warn'), T(226, ly + 5, 14, legend[0], { anchor: 'start', fill: MUT }), dot(380, ly, 8), T(396, ly + 5, 14, legend[1], { anchor: 'start', fill: MUT }));
+  if (legend) w.push(dot(210, ly, 8, 'warn'), T(226, ly + 5, 14, legend[0], { anchor: 'start', fill: TEXT_MUT }), dot(380, ly, 8), T(396, ly + 5, 14, legend[1], { anchor: 'start', fill: TEXT_MUT }));
   const wide = svg(860, ly + 24, label, w, 'fig-wide');
 
   // スマホ用：レーン名の下に、点 → 関所 → 結果を1行
@@ -105,17 +107,17 @@ export function gate({ label = '関所の図', lanes, legend = ['危ない操作
       y += 104;
     } else if (ln.gate === 'model') {
       t.push(R('s-deep', 100, cy - 23, 40, 46, 8), T(120, cy + 5, 13, ln.gateLabel ?? '審査', { cls: 'on-deep', w: 700 }),
-        dot(160, cy, 6), dot(178, cy, 6), dot(196, cy, 6), T(214, cy + 5, 14, fit(ln.note ?? '通る', 14, 120, 'レーンの説明'), { anchor: 'start', fill: MUT }),
+        dot(160, cy, 6), dot(178, cy, 6), dot(196, cy, 6), T(214, cy + 5, 14, fit(ln.note ?? '通る', 14, 120, 'レーンの説明'), { anchor: 'start', fill: TEXT_MUT }),
         L(`M120,${cy + 25} L120,${cy + 40} L200,${cy + 40}`), dot(214, cy + 40, 6, 'warn'),
-        T(228, cy + 45, 14, fit(ln.divert ?? '人へ', 14, 108, '回す先'), { anchor: 'start', fill: GOLD_DEEP, w: 700 }));
+        T(228, cy + 45, 14, fit(ln.divert ?? '人へ', 14, 108, '回す先'), { anchor: 'start', fill: TEXT_WARN, w: 700 }));
       y += 124;
     } else {
       t.push(dashedRect(100, cy - 23, 40, 46), dot(160, cy, 6), dot(178, cy, 6, 'warn'), dot(196, cy, 6),
-        T(214, cy + 5, 14, fit(ln.note ?? '危険も通る', 14, 120, 'レーンの説明'), { anchor: 'start', fill: GOLD_DEEP, w: 700 }));
+        T(214, cy + 5, 14, fit(ln.note ?? '危険も通る', 14, 120, 'レーンの説明'), { anchor: 'start', fill: TEXT_WARN, w: 700 }));
       y += 104;
     }
   }
-  if (legend) t.push(dot(18, y + 6, 6, 'warn'), T(30, y + 11, 13, legend[0], { anchor: 'start', fill: MUT }), dot(170, y + 6, 6), T(182, y + 11, 13, legend[1], { anchor: 'start', fill: MUT }));
+  if (legend) t.push(dot(18, y + 6, 6, 'warn'), T(30, y + 11, 13, legend[0], { anchor: 'start', fill: TEXT_MUT }), dot(170, y + 6, 6), T(182, y + 11, 13, legend[1], { anchor: 'start', fill: TEXT_MUT }));
   const tall = svg(340, y + 24, `${label}（縦）`, t, 'fig-tall');
   return figure('gate', label, wide, tall, caption);
 }
@@ -167,9 +169,9 @@ export function trend({ label = '推移と上限線の図', yLabel, limitLabel =
     const X = (v) => x0 + (x1 - x0) * v;
     const Y = (v) => bottom - (bottom - top) * v;
     const p = [L(`M${x0},${bottom} L${x1},${bottom}`), L(`M${x0},${bottom} L${x0},${top - 6}`)];
-    if (yLabel) p.push(T(x0 + 8, top - 18, fs, `↑ ${yLabel}`, { anchor: 'start', fill: MUT }));
-    for (const xl of xLabels) p.push(T(X(xl.x), bottom + 24, fs, xl.label, { fill: MUT }));
-    if (limits.length && limitLabel) p.push(T(X(limits[0][0]) + 10, Y(limits[0][2]) - 10, fs, limitLabel, { anchor: 'start', fill: MUT, w: 700 }));
+    if (yLabel) p.push(T(x0 + 8, top - 18, fs, `↑ ${yLabel}`, { anchor: 'start', fill: TEXT_MUT }));
+    for (const xl of xLabels) p.push(T(X(xl.x), bottom + 24, fs, xl.label, { fill: TEXT_MUT }));
+    if (limits.length && limitLabel) p.push(T(X(limits[0][0]) + 10, Y(limits[0][2]) - 10, fs, limitLabel, { anchor: 'start', fill: TEXT_MUT, w: 700 }));
     limits.forEach(([a, b, yv], i) => {
       p.push(dashed(`M${r(X(a))},${r(Y(yv))} L${r(X(b))},${r(Y(yv))}`));
       const nx = limits[i + 1];
@@ -177,8 +179,8 @@ export function trend({ label = '推移と上限線の図', yLabel, limitLabel =
     });
     for (const bd of bands) {
       p.push(`<rect x="${r(X(bd.x0))}" y="${r(Y(bd.y) - 8)}" width="${r(X(bd.x1) - X(bd.x0))}" height="16" rx="4" fill="${GOLD}" opacity=".35"/>`);
-      if (bd.label && legend) rows.push([(x, y) => `<rect x="${r(x)}" y="${r(y - 12)}" width="22" height="14" rx="4" fill="${GOLD}" opacity=".5"/>`, bd.label, GOLD_DEEP]);
-      else if (bd.label) p.push(T((X(bd.x0) + X(bd.x1)) / 2, Y(bd.y) + 30, fs, bd.label, { fill: GOLD_DEEP, w: 700 }));
+      if (bd.label && legend) rows.push([(x, y) => `<rect x="${r(x)}" y="${r(y - 12)}" width="22" height="14" rx="4" fill="${GOLD}" opacity=".5"/>`, bd.label, TEXT_WARN]);
+      else if (bd.label) p.push(T((X(bd.x0) + X(bd.x1)) / 2, Y(bd.y) + 30, fs, bd.label, { fill: TEXT_WARN, w: 700 }));
     }
     for (const s of series) {
       const pts = s.map(([a, b]) => [X(a), Y(b)]);
@@ -212,7 +214,7 @@ export function trend({ label = '推移と上限線の図', yLabel, limitLabel =
         const left = anchor === 'end' ? lx - textWidth(m.label, fs) : lx - half;
         const right = anchor === 'start' ? lx + textWidth(m.label, fs) : lx + half;
         if (left < 4 || right > W - 4) throw new Error(`brief-figs: 「${m.label}」が図の${sfx}の幅からはみ出します。dx・anchor で寄せてください`);
-        p.push(T(lx, ly, fs, m.label, { w: 700, anchor, fill: m.tone === 'warn' ? GOLD_DEEP : null }));
+        p.push(T(lx, ly, fs, m.label, { w: 700, anchor, fill: m.tone === 'warn' ? TEXT_WARN : null }));
       }
     }
     let h = bottom + 36;
@@ -236,10 +238,10 @@ export function quad({ label = '2軸マップ', x, y, zone, points, note, captio
     const p = [];
     if (zone) {
       p.push(R('s-1', X(zone.x0), Y(zone.y1), X(zone.x1) - X(zone.x0), Y(zone.y0) - Y(zone.y1), 10));
-      if (zone.label) p.push(T(X(zone.x0) + 12, Y(zone.y0) - 12, fs - 1, zone.label, { anchor: 'start', fill: MUT, w: 700 }));
+      if (zone.label) p.push(T(X(zone.x0) + 12, Y(zone.y0) - 12, fs - 1, zone.label, { anchor: 'start', fill: TEXT_MUT, w: 700 }));
     }
     p.push(L(`M${x0},${bottom} L${x1},${bottom}`), L(`M${x0},${bottom} L${x0},${top}`), arrowR(x1 + 4, bottom), arrowU(x0, top - 10),
-      T(x0 + 14, top - 16, fs, `↑ ${y}`, { anchor: 'start', fill: MUT }), T(x1, bottom + 26, fs, `${x} →`, { anchor: 'end', fill: MUT }));
+      T(x0 + 14, top - 16, fs, `↑ ${y}`, { anchor: 'start', fill: TEXT_MUT }), T(x1, bottom + 26, fs, `${x} →`, { anchor: 'end', fill: TEXT_MUT }));
     for (const pt of points) {
       const px = X(pt.x), py = Y(pt.y), rad = pt.size ?? (tallMode ? 9 : 11);
       p.push(dot(px, py, rad, pt.tone ?? 'mid'));
@@ -247,10 +249,10 @@ export function quad({ label = '2軸マップ', x, y, zone, points, note, captio
       const lx = right ? px + rad + 8 : px - rad - 8;
       const anchor = right ? 'start' : 'end';
       const room = right ? W - 6 - lx : lx - 6;
-      p.push(T(lx, py + 5, fs, fit(pt.label, fs, room, '点の名前'), { anchor, w: 700, fill: pt.tone === 'warn' ? GOLD_DEEP : null }));
-      if (pt.sub) p.push(T(lx, py + 5 + fs + 6, fs - 1, fit(pt.sub, fs - 1, room, '点の補足'), { anchor, fill: MUT }));
+      p.push(T(lx, py + 5, fs, fit(pt.label, fs, room, '点の名前'), { anchor, w: 700, fill: pt.tone === 'warn' ? TEXT_WARN : null }));
+      if (pt.sub) p.push(T(lx, py + 5 + fs + 6, fs - 1, fit(pt.sub, fs - 1, room, '点の補足'), { anchor, fill: TEXT_MUT }));
     }
-    if (note) p.push(T(x1, bottom - 12, fs - 2, note, { anchor: 'end', fill: MUT }));
+    if (note) p.push(T(x1, bottom - 12, fs - 2, note, { anchor: 'end', fill: TEXT_MUT }));
     return svg(W, bottom + 40, tallMode ? `${label}（縦）` : label, p, cls);
   };
   return figure('quad', label, draw(860, 120, 800, 50, 300, 15, 'fig-wide', false), draw(340, 30, 316, 50, 260, 14, 'fig-tall', true), caption);
@@ -269,7 +271,7 @@ export function route({ label = '経路図', from, to, caption }) {
     const d = `M262,${r(cy)} C400,${r(cy)} 420,${y} 538,${y}`;
     w.push(tg.dashed ? dashed(d) : L(d), arrowR(550, y), R('s-tile', 560, y - 26, 280, 52),
       T(700, y + (tg.sub ? -2 : 5), 15, fit(tg.label, 15, 260, '届く先'), { w: 700 }));
-    if (tg.sub) w.push(T(700, y + 18, 13, fit(tg.sub, 13, 260, '届く先の補足'), { fill: MUT }));
+    if (tg.sub) w.push(T(700, y + 18, 13, fit(tg.sub, 13, 260, '届く先の補足'), { fill: TEXT_MUT }));
   });
   const t = [R('s-deep', 10, 8, 320, 56, 10), T(170, 8 + (from.sub ? 25 : 34), 15, fit(from.label, 15, 300, '起点'), { cls: 'on-deep', w: 700 })];
   if (from.sub) t.push(T(170, 52, 13, fit(from.sub, 13, 300, '起点の補足'), { cls: 'on-deep' }));
@@ -282,7 +284,7 @@ export function route({ label = '経路図', from, to, caption }) {
     prev = yc;
     t.push(tg.dashed ? dashed(d) : L(d), arrowR(60, yc), R('s-tile', 64, y, 266, 48, 8),
       T(197, yc + (tg.sub ? -3 : 5), 14, fit(tg.label, 14, 250, '届く先'), { w: 700 }));
-    if (tg.sub) t.push(T(197, yc + 16, 12.5, fit(tg.sub, 12.5, 250, '届く先の補足'), { fill: MUT }));
+    if (tg.sub) t.push(T(197, yc + 16, 12.5, fit(tg.sub, 12.5, 250, '届く先の補足'), { fill: TEXT_MUT }));
     y += 60;
   });
   return figure('route', label, svg(860, H, label, w, 'fig-wide'), svg(340, y, `${label}（縦）`, t, 'fig-tall'), caption);
@@ -302,7 +304,7 @@ export function nest({ label = '入れ子の図', layers, caption }) {
       const tx = last ? W / 2 : x + 16;
       const ty = last ? y + h / 2 + 5 : y + 30;
       p.push(T(tx, ty, fs, fit(ly.label, fs, w - 32, '層の名前'), { cls: last ? 'on-deep' : 'on-light', w: 700, anchor: last ? 'middle' : 'start' }));
-      if (ly.sub && !last) p.push(T(x + w - 16, y + 30, fs - 2, fit(ly.sub, fs - 2, w / 2, '層の補足'), { anchor: 'end', fill: MUT }));
+      if (ly.sub && !last) p.push(T(x + w - 16, y + 30, fs - 2, fit(ly.sub, fs - 2, w / 2, '層の補足'), { anchor: 'end', fill: TEXT_MUT }));
     });
     return svg(W, H, sfx ? `${label}（縦）` : label, p, cls);
   };

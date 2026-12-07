@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const testHome = mkdtempSync(path.join(tmpdir(), 'brief-style-'));
 writeFileSync(path.join(testHome, 'instance.json'), JSON.stringify({ themesDir: fileURLToPath(new URL('../examples/themes', import.meta.url)) }));
 process.env.MY_BRIEFS_HOME = testHome;
-const { bigNumberFigures, caseHeaderErrors, checkBriefStyle, contextErrors, emptyFigureErrors, figureErrors, imageAspectErrors, nowrapCellErrors } = await import('./check-brief-style.mjs');
+const { bareSvgTextErrors, bigNumberFigures, caseHeaderErrors, checkBriefStyle, contextErrors, emptyFigureErrors, figureErrors, imageAspectErrors, nowrapCellErrors } = await import('./check-brief-style.mjs');
 
 const canonical = `<!doctype html><html><head><style>
 :root{--blue-deep:#0e0d6a;--blue:#0a4695;--blue-mid:#0862aa;--blue-bright:#0aa0dc;--blue-soft:#eaf2fb;--blue-line:#cfe0f2;--blue-grad:linear-gradient(135deg,#0e0d6a 0%,#0a4695 45%,#0862aa 68%,#01b6ec 100%);--ink:#15151a;--sub:#4a4a54;--mut:#767680;--line:#e8e8ee;--soft:#f7f8fa;--gray-grad:linear-gradient(135deg,#2f2f37 0%,#474751 55%,#6a6a75 100%);--gold:#f0b21f;--gold-deep:#8a5a00;--gold-soft:#fdf5e0}
@@ -207,7 +207,11 @@ console.log('test-brief-style: カードの詰め込み OK');
     }[type];
     const html = renderFigure({ type, ...spec });
     assert.ok(html.includes(`data-fig="${type}"`) && html.includes('fig-wide') && html.includes('fig-tall'), `${type} が PC用と縦長を出していない`);
+    assert.deepEqual(bareSvgTextErrors(html), [], `${type} が色のクラスの無い文字を出した`);
+    assert.ok(!/<text\b[^>]*\sfill="#/.test(html), `${type} が文字の色を 16 進で直書きした`);
   }
+  assert.equal(bareSvgTextErrors('<svg><text x="1">a</text><text class="on-deep">b</text></svg>').length, 1, '色のクラスの無い文字を見逃した');
+  assert.deepEqual(bareSvgTextErrors('<svg class="brief-defs"><text>a</text></svg><svg><text class="on-light">b</text></svg>'), [], '部品の定義や色付きの文字を誤検出した');
   const sieve = renderFigure({ type: 'sieve', stages: [{ label: '全部', count: 46 }, { label: '残り', count: 4 }] });
   assert.ok(!sieve.includes('<circle'), 'ふるいの段に件数と無関係な点を並べた');
   assert.ok(sieve.includes('46　全部') && sieve.includes('4　残り'), 'ふるいの段に件数を数字で書いていない');

@@ -30,3 +30,5 @@ html:root[data-theme="dark"][data-brief] .lp-field button { color: #fff; }
 html:root[data-theme="dark"][data-brief] .callout { background: rgba(240, 178, 31, .1); }
 html:root[data-theme="dark"][data-brief] .callout.blue { background: var(--surface); }
 html:root[data-theme="dark"][data-brief] .s-tile { fill: #1c2f38; }
+/* 色のクラスの無い図の文字は既定の黒で描かれ、暗い面で読めない（check は新しいページを止めるが、載せ済みのページを救う） */
+html:root[data-theme="dark"][data-brief] svg text:not([class]):not([style*="fill"]) { fill: var(--fig-on); }

@@ -939,9 +939,15 @@ export function cardHeadingErrors(html) {
   return bad.length ? [`カードの題が h4 以外で${bad.length}件（例:「${bad[0][2].replace(/<[^>]+>/g, '').trim().slice(0, 20)}」が <${bad[0][1]}>）。<div class="card"><h4>題</h4><div class="card-body">…</div></div> の形にする`] : [];
 }
 
+/** 色のクラス（.on-deep・.on-light）の無い図の文字。既定の黒で描かれ、ダークテーマの暗い面で読めなくなる */
+export function bareSvgTextErrors(html) {
+  const bare = [...withoutDefs(html).matchAll(/<text\b[^>]*>/gi)].filter((m) => !/\bclass="[^"]*\bon-(?:deep|light)\b/.test(m[0]));
+  return bare.length ? [`色のクラスの無い図の文字（<text>）が${bare.length}件。ダークテーマで黒い面に黒い文字になる。濃い面の上は class="on-deep"、それ以外は class="on-light" を付ける`] : [];
+}
+
 export function briefIssues(html, file) {
   return {
-    errors: [...checkBriefStyle(html, file), ...figureErrors(html), ...emptyFigureErrors(html), ...narrowFigureErrors(html), ...contextErrors(html, path.resolve(file)), ...nowrapCellErrors(html),...caseHeaderErrors(html, path.resolve(file)), ...missingImages(html, file), ...imageAspectErrors(html), ...coinedTermErrors(html), ...localPathErrors(html), ...cardHeadingErrors(html)],
+    errors: [...checkBriefStyle(html, file), ...figureErrors(html), ...emptyFigureErrors(html), ...narrowFigureErrors(html), ...contextErrors(html, path.resolve(file)), ...nowrapCellErrors(html),...caseHeaderErrors(html, path.resolve(file)), ...missingImages(html, file), ...imageAspectErrors(html), ...coinedTermErrors(html), ...localPathErrors(html), ...cardHeadingErrors(html), ...bareSvgTextErrors(html)],
     warnings: styleWarnings(html),
   };
 }
