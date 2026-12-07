@@ -44,6 +44,9 @@
   // 全画面（スライドの投影や動画）のあいだは、ボタンを画面に重ねない
   document.addEventListener('fullscreenchange', () => { host.hidden = !!document.fullscreenElement; });
   const root = host.attachShadow({ mode: 'open' });
+  const syncTheme = () => { host.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; };
+  syncTheme();
+  new MutationObserver(syncTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   root.innerHTML = `
     <style>${L.styleText(':host')}</style>
@@ -140,7 +143,7 @@
         top: calc(3.65rem + env(safe-area-inset-top, 0px));
         right: max(.55rem, env(safe-area-inset-right, 0px));
         border: 1px solid rgba(28, 35, 51, .10);
-        background: rgba(255, 255, 255, .92);
+        background: var(--menu-bg, rgba(255, 255, 255, .92));
         box-shadow: var(--shadow);
         backdrop-filter: blur(26px) saturate(180%);
         -webkit-backdrop-filter: blur(26px) saturate(180%);
@@ -191,7 +194,15 @@
         color: var(--mut); font-size: .72rem; font-weight: 400;
       }
       @media (prefers-reduced-transparency: reduce) {
-        .tool, .action-menu, .share-panel, .share-toast { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .tool, .action-menu, .share-panel, .share-toast { background: var(--panel); backdrop-filter: none; -webkit-backdrop-filter: none; }
+      }
+      :host([data-theme="dark"]) {
+        --blue-deep: #e6f4f8; --blue: #38bdf8; --blue-soft: rgba(34, 211, 238, .12); --blue-line: rgba(34, 211, 238, .28);
+        --line: rgba(110, 160, 180, .26); --panel: #15232b; --ink: #d7e4ea; --sub: #b3c4cc; --mut: #8aa0ab; --ink-faint: #8aa0ab;
+        --chip: #1c2c35; --gold-soft: rgba(240, 178, 31, .16); --gold-deep: #f3c45a;
+        --glass: rgba(22, 36, 44, .8); --glass-border: rgba(80, 130, 150, .35); --menu-bg: rgba(18, 30, 37, .95);
+        --shadow: 0 2px 8px rgba(0, 0, 0, .4), 0 14px 34px rgba(0, 0, 0, .45);
+        color-scheme: dark;
       }
       @media (prefers-reduced-motion: reduce) {
         .toolbar { transition: none; }

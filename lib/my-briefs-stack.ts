@@ -253,8 +253,7 @@ export class MyBriefsStack extends Stack {
   public constructor(scope: Construct, id: string, props: MyBriefsStackProps) {
     super(scope, id, props);
     const prefix = props.resourcePrefix ?? 'my-briefs';
-    // cdk.json の context.reservedConcurrency が false なら、Lambda に予約同時実行数を付けない。
-    // 同時実行数の上限が 10 のアカウント（新規アカウントの初期値）では、1 でも予約すると作れないため
+    // 同時実行数の上限が 10 のアカウント（新規アカウントの初期値）では、1 でも予約すると Lambda を作れない
     const reserve = (n: number): number | undefined =>
       this.node.tryGetContext('reservedConcurrency') === false ? undefined : n;
 

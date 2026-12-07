@@ -190,7 +190,24 @@ const SITE_THEME = siteTheme();
 const THEME_FILE = themeFile('shell', SITE_THEME);
 if (!THEME_FILE) throw new Error(`画面のテーマ ${SITE_THEME} のファイルがありません（エンジンの shell/themes/ かインスタンスの themesDir/shell/）`);
 const THEME_CSS = readFileSync(THEME_FILE, 'utf8')
-  + '\n' + readFileSync(path.join(ENGINE, 'shell', 'themes', '_base.css'), 'utf8');
+  + '\n' + readFileSync(path.join(ENGINE, 'shell', 'themes', '_base.css'), 'utf8')
+  + '\n' + readFileSync(path.join(ENGINE, 'shell', 'themes', 'dark.css'), 'utf8');
+// 閲覧面が管理面の下の名前なら、管理面のホスト名で書いた Cookie を閲覧面のページからも読める
+const THEME_COOKIE_DOMAIN = (() => {
+  const admin = (() => { try { return new URL(instanceConfig().adminOrigin).hostname; } catch { return ''; } })();
+  const content = instanceConfig().contentDomainName ?? '';
+  return admin && content.endsWith(`.${admin}`) ? admin : '';
+})();
+const THEME_MODE_JS = readFileSync(path.join(ENGINE, 'shell', 'theme-mode.js'), 'utf8').trim()
+  .replaceAll('__THEME_COOKIE_DOMAIN__', THEME_COOKIE_DOMAIN);
+if (/<\/(script|body)/i.test(THEME_MODE_JS)) throw new Error('shell/theme-mode.js に script・body の閉じタグを書くと埋め込みが壊れます');
+const PAGE_DARK_CSS = readFileSync(path.join(ENGINE, 'page-style', 'dark.css'), 'utf8').trim();
+// 最初の描画より前に data-theme を決めるため <head> の直後に置く
+function injectThemeMode(html) {
+  const tag = `<script>${THEME_MODE_JS}</script>`;
+  if (html.includes('kyoyukun-theme')) return html;
+  return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => `${m}\n${tag}`) : `${tag}\n${html}`;
+}
 /** テーマの上端色（--t-base）。theme-color とスマホの上端をこの1色にそろえる */
 const THEME_TOP = THEME_CSS.match(/--t-base:\s*(#[0-9a-f]{6})/i)?.[1];
 if (!THEME_TOP) throw new Error(`テーマ ${SITE_THEME} に --t-base（上端の色）がありません`);
@@ -199,7 +216,7 @@ if (!THEME_TOP) throw new Error(`テーマ ${SITE_THEME} に --t-base（上端�
 function themeShell(html, name) {
   const at = html.lastIndexOf('</style>');
   if (at < 0) throw new Error(`shell/${name} に <style> が無いのでテーマを入れられません`);
-  const themed = `${html.slice(0, at)}\n/* ── site theme: ${SITE_THEME} ── */\n${THEME_CSS}\n${html.slice(at)}`;
+  const themed = injectThemeMode(`${html.slice(0, at)}\n/* ── site theme: ${SITE_THEME} ── */\n${THEME_CSS}\n${html.slice(at)}`);
   return themed.replace(/<meta name="theme-color" content="#[0-9a-f]{6}">/i, `<meta name="theme-color" content="${THEME_TOP}">`);
 }
 
@@ -695,6 +712,8 @@ function injectMobileStatus(html) {
     + '\n<script src="/mobile-tables.js" defer></script>'
     + '\n<script src="/mobile-calendar.js" defer></script>'
     + '\n<script src="/pull-to-refresh.js" defer></script>';
+  const darkStyle = `<style>${PAGE_DARK_CSS}</style>`;
+  html = injectThemeMode(/<\/head\s*>/i.test(html) ? html.replace(/<\/head\s*>/i, `${darkStyle}\n</head>`) : html);
   const withViewport = ensureThemeColor(
     ensureIOSStandaloneStatusBar(ensureViewportFitCover(html)),
   );

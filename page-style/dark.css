@@ -1,0 +1,32 @@
+/* data-brief の無い持ち込みの HTML は色を自前で持つので、暗くすると崩れる。既定スタイルシートのページだけに当てる */
+html:root[data-theme="dark"][data-brief] {
+  color-scheme: dark;
+  --blue-deep: #e6f4f8; --blue: #38bdf8; --blue-mid: #22b8e6; --blue-bright: #22d3ee;
+  --blue-soft: rgba(34, 211, 238, .12); --blue-line: rgba(34, 211, 238, .28);
+  --ink: #d7e4ea; --sub: #b3c4cc; --mut: #8aa0ab; --line: rgba(110, 160, 180, .26); --hair: rgba(34, 211, 238, .18);
+  --soft: rgba(20, 34, 42, .85);
+  --gold-soft: rgba(240, 178, 31, .16); --gold-deep: #f3c45a;
+  --page-bg: #0b1419;
+  --wash: radial-gradient(52vw 46vw at 96% 100%, rgba(34, 211, 238, .16), transparent 70%),
+          radial-gradient(40vw 34vw at 0% 0%, rgba(14, 165, 233, .07), transparent 70%), #0b1419;
+  --surface: rgba(22, 36, 44, .72);
+  --surface-shadow: 0 14px 36px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .04), inset 0 0 0 1px rgba(80, 130, 150, .3);
+  --thead-bg: rgba(34, 211, 238, .1);
+  --fig-1: #13303a; --fig-2: #17414f; --fig-3: #1d5a6b; --fig-4: #2a7f93;
+  --fig-on: #e6f4f8; --fig-ink: #cfeaf2; --fig-line: #3d6a7a; --fig-shadow: #000;
+}
+html:root[data-theme="dark"][data-brief] body::after { opacity: .45; }
+html:root[data-theme="dark"][data-brief] .decide { background: rgba(120, 40, 40, .28); }
+html:root[data-theme="dark"][data-brief] .decide .lbl { color: #f29a9a; }
+html:root[data-theme="dark"][data-brief] .h-judge { background: rgba(160, 48, 48, .35); color: #f6b4b4; }
+html:root[data-theme="dark"][data-brief] .t-new { color: #3a2600; }
+html:root[data-theme="dark"][data-brief] .t-view,
+html:root[data-theme="dark"][data-brief] .card > h4 .tag,
+html:root[data-theme="dark"][data-brief] .cal h4 .tag { background: #15232b; }
+html:root[data-theme="dark"][data-brief] td.ok { color: #6fd39b; }
+html:root[data-theme="dark"][data-brief] td.ng { color: #f29a9a; }
+html:root[data-theme="dark"][data-brief] code { background: rgba(255, 255, 255, .06); color: var(--ink); }
+html:root[data-theme="dark"][data-brief] .lp-field button { color: #fff; }
+html:root[data-theme="dark"][data-brief] .callout { background: rgba(240, 178, 31, .1); }
+html:root[data-theme="dark"][data-brief] .callout.blue { background: var(--surface); }
+html:root[data-theme="dark"][data-brief] .s-tile { fill: #1c2f38; }

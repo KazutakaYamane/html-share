@@ -682,8 +682,8 @@ footer {
 
   // 「続きを表示」で開いたカード。60秒ごとの読み直しで畳み直されると、読んでいる途中で閉じてしまう
   const expanded = new Set();
-  // 判断ページの「回答を送る」は #respond=<カードID>&text=<回答> を付けてここを開く。
-  // ページのスクリプトに API を呼ばせず、本人が中身を見て「送る」を押したときだけ届ける（閲覧面の分離を保つ）
+  // 判断ページは #respond=<カードID>&text=<回答> でここを開く。閲覧面のスクリプトに API を呼ばせず、
+  // 本人が中身を見て「送る」を押したときだけ届けるため
   const prefill = (() => {
     const params = new URLSearchParams(location.hash.slice(1));
     const id = params.get('respond');
@@ -934,7 +934,7 @@ footer {
     return { text: String(task.question ?? '').trim(), own: false };
   }
 
-  // 判断ページ（kyoyukun decide）のカードは状況欄がページの URL 1 つ。件名から直接そのページへ飛ばす
+  // kyoyukun decide のカードは状況欄に判断ページの URL だけを入れる
   const decisionPageOf = (task) => (String(task?.context ?? '').trim().match(/^https:\/\/[^\s]+\/pages\/[^\s/]+\/index\.html$/) ?? [])[0];
 
   function confirmCard(task) {
@@ -1025,7 +1025,7 @@ footer {
       reply.append(input, send);
       detail.append(reply);
       if (prefilled) {
-        // 60 秒ごとの読み直しでカードが組み直されても、書き足した中身を失わない
+        // 60 秒ごとの読み直しでカードが組み直されるので、書き足した中身を prefill に残す
         input.addEventListener('input', () => { prefill.text = input.value; });
         input.value = prefill.text;
         input.rows = Math.min(12, prefill.text.split('\n').length + 1);
@@ -1075,7 +1075,8 @@ footer {
           });
           foot.append(b);
         }
-      } else {
+      } else if (!decisionPageOf(task)) {
+        // 判断ページのカードは推奨が無く、承認だと選んだ中身が届かない
         approve.addEventListener('click', () => respond('approve'));
         foot.append(approve);
       }

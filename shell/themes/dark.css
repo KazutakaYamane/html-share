@@ -1,0 +1,53 @@
+/* data-theme は theme-mode.js が決める */
+html:root[data-theme="dark"] {
+  color-scheme: dark;
+  --t-base: #0b1419;
+  --t-wash:
+    radial-gradient(52vw 46vw at 96% 100%, rgba(34, 211, 238, .16), transparent 70%),
+    radial-gradient(40vw 34vw at 0% 0%, rgba(14, 165, 233, .07), transparent 70%),
+    #0b1419;
+  --t-bar: rgba(11, 20, 25, .8);
+  --t-bar-line: rgba(34, 211, 238, .14);
+  --t-title: #e6f4f8;
+  --t-link: #38bdf8;
+  --t-dot: #22d3ee;
+  --t-line: rgba(34, 211, 238, .24);
+  --t-row-line: rgba(90, 140, 160, .28);
+  --t-hover: rgba(34, 211, 238, .1);
+  --t-focus: rgba(34, 211, 238, .22);
+  --t-soft: rgba(18, 40, 48, .9);
+  --t-field: rgba(20, 34, 42, .85);
+  --t-surface: rgba(22, 36, 44, .68);
+  --t-surface-solid: #15232b;
+  --t-surface-shadow: 0 14px 36px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .04), inset 0 0 0 1px rgba(80, 130, 150, .3);
+  --t-chip-bg: rgba(22, 36, 44, .72);
+  --t-chip-shadow: inset 0 0 0 1px rgba(80, 130, 150, .4);
+  --safe-top: #0b1419;
+  --blue-deep: #e6f4f8; --blue: #38bdf8; --blue-mid: #22b8e6; --blue-bright: #22d3ee;
+  --blue-soft: rgba(34, 211, 238, .12); --blue-line: rgba(34, 211, 238, .28);
+  --ink: #d7e4ea; --sub: #b3c4cc; --mut: #8aa0ab; --line: rgba(110, 160, 180, .26); --soft: rgba(20, 34, 42, .85);
+  --gold-soft: rgba(240, 178, 31, .16); --gold-deep: #f3c45a;
+  --bg: #0b1419; --panel: #15232b; --ink-soft: #b3c4cc; --ink-faint: #7b919c;
+  --accent: #22d3ee; --accent-soft: rgba(34, 211, 238, .12); --chip: rgba(22, 36, 44, .72);
+  --shadow: 0 10px 28px rgba(0, 0, 0, .4); --toggle: #2a3d47;
+  --white: #15232b; --success-soft: rgba(26, 160, 90, .16); --danger: #f07a7a;
+  --repository-soft: rgba(34, 211, 238, .12);
+}
+/* 輪は暗い地では明るすぎる */
+html:root[data-theme="dark"] body::after { opacity: .45; }
+/* 各画面に白の直書きが残っている */
+html:root[data-theme="dark"] input, html:root[data-theme="dark"] textarea, html:root[data-theme="dark"] select {
+  background-color: var(--t-field); color: var(--ink); border-color: var(--t-line);
+}
+html:root[data-theme="dark"] .acct-menu, html:root[data-theme="dark"] #page-menu, html:root[data-theme="dark"] dialog {
+  background: var(--t-surface-solid); color: var(--ink);
+}
+/* 背景が --ink なので、ダークでは明るくなりすぎる */
+html:root[data-theme="dark"] #toast { background: #22323b; color: #e6f4f8; }
+html:root[data-theme="dark"] #page-more { background: rgba(22, 36, 44, .85); color: var(--ink); }
+html:root[data-theme="dark"] #page-share-scope, html:root[data-theme="dark"] #page-share-days { background: var(--t-field); color: var(--ink); }
+/* --white は面の色として暗くするが、色つきボタンの文字にも使われている */
+html:root[data-theme="dark"] :is(.compose-actions button:not(.attach-btn), .compose-actions .attach-btn.has, .compose-actions .sub-btn.has,
+  .attach-thumb button, .approve, .send, .pair-close, .memo-edit-actions .save) { color: #fff; }
+/* .send の背景は --ink なので、ダークでは明るい地になる */
+html:root[data-theme="dark"] .send { background: var(--t-cta); box-shadow: var(--t-cta-shadow); }

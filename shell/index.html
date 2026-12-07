@@ -819,6 +819,9 @@ body.refreshing #refresh svg { animation: refresh-spin .65s linear infinite; }
                 <button class="acct-item menu-action tz-toggle" id="tz-toggle" type="button" role="menuitemcheckbox" aria-checked="false">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span id="tz-toggle-label">ラスベガス時間で表示</span>
                 </button>
+                <button class="acct-item menu-action theme-toggle" id="theme-toggle" type="button" role="menuitem">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="theme-toggle-label">テーマ：自動</span>
+                </button>
                 <div id="acct-list"></div>
               </div>
             </div>
@@ -1107,7 +1110,7 @@ body.refreshing #refresh svg { animation: refresh-spin .65s linear infinite; }
     if (!items.length) return;
     $('inbox-rail-n').textContent = String(items.length);
     const sorted = [...items].sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')));
-    // 判断ページ（kyoyukun decide）のカードは状況欄がページの URL 1 つ。帯から直接そのページへ飛ばす
+    // kyoyukun decide のカードは状況欄に判断ページの URL だけを入れる
     const pageOf = (item) => (String(item?.context ?? '').trim().match(/^https:\/\/[^\s]+\/pages\/[^\s/]+\/index\.html$/) ?? [])[0];
     const link = (title, meta, cls, href) => {
       const a = document.createElement('a');
@@ -2296,6 +2299,15 @@ body.refreshing #refresh svg { animation: refresh-spin .65s linear infinite; }
   }
 
   // ── 表示する時間帯の切り替え（出張中だけ使う）。一覧・集中表示・共有の期限の時刻がすべて切り替わる ──
+  const THEME_LABEL = { auto: 'テーマ：自動（端末に合わせる）', light: 'テーマ：ライト', dark: 'テーマ：ダーク' };
+  const THEME_NEXT = { auto: 'light', light: 'dark', dark: 'auto' };
+  const showTheme = () => { $('theme-toggle-label').textContent = THEME_LABEL[window.kyoyukunTheme?.get() ?? 'auto']; };
+  $('theme-toggle').addEventListener('click', () => {
+    if (!window.kyoyukunTheme) return;
+    window.kyoyukunTheme.set(THEME_NEXT[window.kyoyukunTheme.get()] ?? 'auto');
+    showTheme();
+  });
+  showTheme();
   const tzToggle = $('tz-toggle');
   function renderTimeZoneToggle() {
     const away = L.displayTimeZone() !== 'Asia/Tokyo';
