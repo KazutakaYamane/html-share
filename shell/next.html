@@ -13,7 +13,7 @@
     あなたの番      … インボックスの未回答カード（/api/reviews）＋返事待ちのセッション＋失敗したルーチン
     動いているもの  … ルーチンの最後の実行と、Claude が受け持っている依頼
     つくったもの    … ページの台帳（/manifest.json）を検索と案件で引く
-  ルーチンとセッションの状況は Mac が5分おきに書く /next/status.json（dotfiles の next-door-status）。
+  ルーチンとセッションの状況は 開発環境が5分おきに書く /next/status.json（dotfiles の next-door-status）。
   出すかどうかは instance.json の nextDoor。外して publish すればこの画面ごと消える。
 -->
 <style>
@@ -265,7 +265,7 @@ a.row:hover{background:#fbfcfe}
     if (state.errors.status) return el('div', 'warn', 'ルーチンとセッションの状況を読めませんでした。この2つはいまの数に入っていません。');
     const at = state.status?.generatedAt; if (!at) return null;
     const min = Math.round((Date.now() - new Date(at).getTime()) / 60000);
-    return min > 20 ? el('div', 'warn', `ルーチンとセッションの状況は${min >= 120 ? `${Math.round(min / 60)}時間` : `${min}分`}前のものです（Mac が閉じている間は更新されません）。`) : null;
+    return min > 20 ? el('div', 'warn', `ルーチンとセッションの状況は${min >= 120 ? `${Math.round(min / 60)}時間` : `${min}分`}前のものです（開発環境が閉じている間は更新されません）。`) : null;
   }
 
   function renderMine() {

@@ -159,7 +159,7 @@ export async function handleUploadsRequest({
 
   if (method === 'GET' && pathname === '/api/uploads') {
     const currentDevice = await getDevice();
-    if (!currentDevice) return json(401, { error: 'Macの登録が必要です' });
+    if (!currentDevice) return json(401, { error: '開発環境の登録が必要です' });
     const result = await ddb.send(new commands.QueryCommand({
       TableName: tableName,
       KeyConditionExpression: 'pk = :pk',
@@ -183,7 +183,7 @@ export async function handleUploadsRequest({
   const done = pathname.match(/^\/api\/uploads\/([0-9a-f-]+)\/done$/i);
   if (method === 'POST' && done) {
     const currentDevice = await getDevice();
-    if (!currentDevice) return json(401, { error: 'Macの登録が必要です' });
+    if (!currentDevice) return json(401, { error: '開発環境の登録が必要です' });
     if (!isBatchId(done[1])) throw bad(400, '束の ID が不正です');
     const current = (await ddb.send(new commands.GetCommand({
       TableName: tableName,

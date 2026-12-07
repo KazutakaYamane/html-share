@@ -572,13 +572,13 @@ footer {
       <button type="submit" id="memo-save">置く<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 11l5 5 5-5M5 19.5h14"/></svg></button>
     </div>
   </form>
-  <p class="compose-hint" id="compose-hint">置いた物は7日で消えます。Macで開いてコピーして使います。</p>
+  <p class="compose-hint" id="compose-hint">置いた物は7日で消えます。開発環境で開いてコピーして使います。</p>
 
   <div class="section-head"><span>置いた物</span><span class="count" id="memo-count">0件</span></div>
   <div class="cards" id="memo-cards"></div>
 </main>
 
-<footer><p class="footer-hint">残したい物は「残す」を押すと、7日で消えなくなり、Mac が自動でリポジトリの memo/ へ Markdown で入れます。</p></footer>
+<footer><p class="footer-hint">残したい物は「残す」を押すと、7日で消えなくなり、開発環境が自動でリポジトリの memo/ へ Markdown で入れます。</p></footer>
 
 <script>
 (() => {
@@ -776,7 +776,7 @@ footer {
         ${stateLabel(item)}
         <span style="margin-left:auto;display:flex;gap:.15rem">
           ${hasText ? `<button class="icon-btn copy" type="button" aria-label="テキストをコピー" title="テキストをコピー">${ICON_COPY}</button>` : ''}
-          <button class="icon-btn keep${item.keep ? ' on' : ''}${item.id === popKeep ? ' pop' : ''}" type="button" aria-pressed="${item.keep ? 'true' : 'false'}" aria-label="残す" title="${item.keep ? '残すのをやめる' : '残す（Macでリポジトリへ取り込む）'}">${ICON_KEEP}</button>
+          <button class="icon-btn keep${item.keep ? ' on' : ''}${item.id === popKeep ? ' pop' : ''}" type="button" aria-pressed="${item.keep ? 'true' : 'false'}" aria-label="残す" title="${item.keep ? '残すのをやめる' : '残す（開発環境でリポジトリへ取り込む）'}">${ICON_KEEP}</button>
           ${hasText ? `<button class="icon-btn edit" type="button" aria-label="書き直す" title="書き直す">${ICON_EDIT}</button>` : ''}
           <button class="icon-btn delete" type="button" aria-label="消す" title="消す">${ICON_TRASH}</button>
         </span>
@@ -853,7 +853,7 @@ footer {
       queue({ op: 'put', id: item.id, keep, createdAt: item.createdAt });
       popKeep = null;
       toast(keep ? '残しました' : '残すのをやめました',
-        keep ? '7日で消えず、Mac の memo/ へ自動で入ります' : '置いてから7日で消えます');
+        keep ? '7日で消えず、開発環境の memo/ へ自動で入ります' : '置いてから7日で消えます');
     });
     card.querySelector('.edit')?.addEventListener('click', async () => {
       try {

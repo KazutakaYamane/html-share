@@ -173,7 +173,7 @@ export async function handleMemoRequest({
   // Mac が取り込んだ版を記録する。updatedAt を受け取り、その版まで取り込んだ印にする
   if (one[2] === '/imported') {
     if (method !== 'POST') return json(404, { error: 'APIが見つかりません' });
-    if (!(await getDevice())) return json(401, { error: 'Macの登録が必要です' });
+    if (!(await getDevice())) return json(401, { error: '開発環境の登録が必要です' });
     const item = await current();
     if (!item) return json(404, { error: '見つかりません' });
     const importedVersion = cleanIso(body.updatedAt, '取り込んだ版');

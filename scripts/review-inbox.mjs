@@ -36,7 +36,7 @@ function saveCredentials(value) {
 async function request(pathname, { method = 'GET', body, authenticated = true } = {}) {
   const saved = credentials();
   if (authenticated && !saved) {
-    throw Object.assign(new Error('Macが未登録です。共有くんのインボックスで登録コードを発行してください。'), {
+    throw Object.assign(new Error('開発環境が未登録です。共有くんのインボックスで登録コードを発行してください。'), {
       code: 'NOT_PAIRED',
     });
   }

@@ -1107,17 +1107,19 @@ body.refreshing #refresh svg { animation: refresh-spin .65s linear infinite; }
     if (!items.length) return;
     $('inbox-rail-n').textContent = String(items.length);
     const sorted = [...items].sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')));
-    const link = (title, meta, cls) => {
+    // 判断ページ（kyoyukun decide）のカードは状況欄がページの URL 1 つ。帯から直接そのページへ飛ばす
+    const pageOf = (item) => (String(item?.context ?? '').trim().match(/^https:\/\/[^\s]+\/pages\/[^\s/]+\/index\.html$/) ?? [])[0];
+    const link = (title, meta, cls, href) => {
       const a = document.createElement('a');
       a.className = `ir-item${cls ? ` ${cls}` : ''}`;
-      a.href = '/review/index.html';
+      a.href = href || '/review/index.html';
       const t = document.createElement('span'); t.className = 'ir-t'; t.textContent = title; a.append(t);
       if (meta) { const m = document.createElement('span'); m.className = 'ir-m'; m.textContent = meta; a.append(m); }
       return a;
     };
     for (const item of sorted) {
       const title = String(item.title ?? '').replace(/^\[[^\]]+\]\s*/, '') || '確認';
-      track.append(link(title, RAIL_KIND[item.kind] ?? '承認'));
+      track.append(link(title, pageOf(item) ? '判断ページ' : (RAIL_KIND[item.kind] ?? '承認'), '', pageOf(item)));
     }
     track.append(link('', '', 'ir-more'));
     fitInboxRail();
@@ -1264,7 +1266,7 @@ body.refreshing #refresh svg { animation: refresh-spin .65s linear infinite; }
     ask.textContent = `${formatArchiveDate(page.date)}・戻す`;
     button.append(title, ask);
     button.addEventListener('click', async () => {
-      if (!confirm(`「${page.title}」を保管庫から戻すよう、Claudeとの連絡へ依頼を置きます。\n\nMac で /inbox を実行すると配信に戻ります。`)) return;
+      if (!confirm(`「${page.title}」を保管庫から戻すよう、Claudeとの連絡へ依頼を置きます。\n\n開発環境で「インボックス見て」と頼むと配信に戻ります。`)) return;
       button.disabled = true;
       try {
         const response = await fetch('/api/reviews', {

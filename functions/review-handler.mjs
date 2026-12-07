@@ -642,7 +642,7 @@ export function createReviewHandler({
       const complete = pathname.match(/^\/api\/reviews\/([0-9a-f-]+)\/complete$/i);
       if (method === 'POST' && complete) {
         const currentDevice = await device(event);
-        if (!currentDevice) return json(401, { error: 'Macの登録が必要です' });
+        if (!currentDevice) return json(401, { error: '開発環境の登録が必要です' });
         const task = await getTask(complete[1]);
         // 本人起票の依頼と、名簿・再閲覧のリクエスト（MEMBER）は持ち主を固定していないので、どのMacからでも閉じられる。
         // 一覧では見えるのに閉じられないと、受付が延長を済ませてもカードが残り続ける（2026-11-27）

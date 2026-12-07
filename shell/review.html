@@ -361,6 +361,10 @@ main {
 .question { margin: 0; font-size: .97rem; line-height: 1.7; letter-spacing: .01em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .context { margin: .55rem 0 0; color: var(--sub); font-size: .83rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .context a, .question a { color: var(--blue-mid); text-underline-offset: .15em; }
+.headline .page-link { color: inherit; text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 3px; }
+.foot .open-page { display: inline-flex; align-items: center; min-height: 2.6rem; padding: .55rem 1.1rem; margin-left: .5rem; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 700; text-decoration: none; }
+.card.prefilled { outline: 2px solid var(--blue); }
+textarea.prefilled { width: 100%; box-sizing: border-box; font: inherit; padding: .5rem .7rem; border-radius: 10px; border: 1px solid rgba(0,0,0,.15); resize: vertical; }
 .recommendation {
   margin: .75rem 0 0; padding: .7rem .85rem; border-radius: .8rem;
   color: var(--sub); background: var(--soft); font-size: .83rem; line-height: 1.6;
@@ -572,7 +576,7 @@ footer {
       <button type="submit" id="compose-send">頼む<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
     </div>
   </form>
-  <p class="compose-hint" id="compose-hint">Macで <strong>/inbox</strong> と打つと、Claudeがここから読み取ります。</p>
+  <p class="compose-hint" id="compose-hint">開発環境で「インボックス見て」と頼むと、Claudeがここから読み取ります。</p>
   <div class="cards" id="request-cards"></div>
 
   <div class="section-head later"><span>Claudeからの確認</span><span class="count" id="active-count">0件</span></div>
@@ -591,11 +595,11 @@ footer {
   </section>
 </main>
 
-<footer><button id="pair-button" type="button">Macを登録</button></footer>
+<footer><button id="pair-button" type="button">開発環境を登録</button></footer>
 
 <dialog class="pairing" id="pairing">
   <div class="pair-body">
-    <h2>Macを登録</h2>
+    <h2>開発環境を登録</h2>
     <p>Claude Codeとの初回接続に使うコードです。10分で無効になります。</p>
     <div id="pair-code">発行中…</div>
     <p>Claude Codeで <strong>/mobile pair このコード</strong> と入力してください。</p>
@@ -678,6 +682,13 @@ footer {
 
   // 「続きを表示」で開いたカード。60秒ごとの読み直しで畳み直されると、読んでいる途中で閉じてしまう
   const expanded = new Set();
+  // 判断ページの「回答を送る」は #respond=<カードID>&text=<回答> を付けてここを開く。
+  // ページのスクリプトに API を呼ばせず、本人が中身を見て「送る」を押したときだけ届ける（閲覧面の分離を保つ）
+  const prefill = (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const id = params.get('respond');
+    return id ? { id, text: params.get('text') ?? '' } : null;
+  })();
 
   // iOS のホーム画面アプリでも Clipboard API は使えるが、権限や非HTTPSで弾かれたときのために
   // 選択してコピーする古い経路を残す
@@ -831,7 +842,7 @@ footer {
       if (task.status !== 'completed') {
         const waiting = document.createElement('div');
         waiting.className = 'waiting-mac';
-        waiting.textContent = 'Macでの取り込み待ち';
+        waiting.textContent = '開発環境での取り込み待ち';
         card.append(waiting);
       }
       return card;
@@ -867,6 +878,7 @@ footer {
             : responseKind !== 'approve' ? 'コメントを送りました'
             : kind === 'todo' ? '済んだと記録しました'
             : kind === 'run' ? '承認しました。次に /inbox を打つと実行します' : '承認しました');
+          if (prefilled) { prefill.id = null; history.replaceState(null, '', location.pathname + location.search); }
           await load();
         } catch (error) {
           toast(error.message);
@@ -902,7 +914,7 @@ footer {
       waiting.className = 'waiting-mac';
       waiting.textContent = unsure ? '受け取りました。次の巡回から反映します（数分で消えます）'
         : task.responseText === 'スルー' ? 'スルー済み（数分で消えます）'
-        : kind === 'todo' && task.responseKind === 'approve' ? '済み（次の巡回で片付きます）' : 'Macでの取り込み待ち';
+        : kind === 'todo' && task.responseKind === 'approve' ? '済み（次の巡回で片付きます）' : '開発環境での取り込み待ち';
       card.append(waiting);
     }
     // 押し間違えの取り消し。条件はサーバーの canReopen と同じ（Macが拾った後でも、作業を伴わない合図なら戻せる）
@@ -921,6 +933,9 @@ footer {
     // 要点の欄が無い古いカードは、本文の先頭を代わりに出す（2行で切れる）
     return { text: String(task.question ?? '').trim(), own: false };
   }
+
+  // 判断ページ（kyoyukun decide）のカードは状況欄がページの URL 1 つ。件名から直接そのページへ飛ばす
+  const decisionPageOf = (task) => (String(task?.context ?? '').trim().match(/^https:\/\/[^\s]+\/pages\/[^\s/]+\/index\.html$/) ?? [])[0];
 
   function confirmCard(task) {
     const card = document.createElement('article');
@@ -949,7 +964,9 @@ footer {
         ${kindBadge}${tag ? `<span class="title">${escapeHtml(tag)}</span>` : ''}
         <span class="time">${relativeTime(task.updatedAt)}</span>
       </div>
-      <p class="headline">${escapeHtml(headline)}</p>
+      <p class="headline">${decisionPageOf(task)
+        ? `<a class="page-link" href="${escapeHtml(decisionPageOf(task))}">${escapeHtml(headline)}</a>`
+        : escapeHtml(headline)}</p>
       ${gist.text ? `<p class="gist">${linkify(gist.text)}</p>` : ''}
       <div class="detail" hidden>
         ${showQuestion && question ? `<p class="question">${linkify(question)}</p>` : ''}
@@ -983,6 +1000,11 @@ footer {
     };
     toggle.addEventListener('click', () => setOpen(detail.hidden));
     foot.append(toggle);
+    if (decisionPageOf(task) && task.status === 'waiting') {
+      const open = document.createElement('a');
+      open.className = 'open-page'; open.href = decisionPageOf(task); open.textContent = '判断ページを開く';
+      foot.append(open);
+    }
     const spacer = document.createElement('span');
     spacer.className = 'spacer';
     foot.append(spacer);
@@ -993,13 +1015,25 @@ footer {
       approve.textContent = kind === 'todo' ? '済んだ' : kind === 'run' ? '承認して任せる' : '承認';
       const reply = document.createElement('div');
       reply.className = 'actions';
-      const input = document.createElement('input');
-      input.type = 'text'; input.placeholder = unsure ? '理由があれば（任意）' : 'コメントを入力'; input.autocomplete = 'off';
+      const prefilled = prefill && prefill.id === task.id;
+      const input = document.createElement(prefilled ? 'textarea' : 'input');
+      if (!prefilled) input.type = 'text';
+      input.placeholder = unsure ? '理由があれば（任意）' : 'コメントを入力'; input.autocomplete = 'off';
       input.setAttribute('aria-label', 'コメント');
       const send = document.createElement('button');
       send.className = 'send'; send.type = 'button'; send.textContent = '送る';
       reply.append(input, send);
       detail.append(reply);
+      if (prefilled) {
+        // 60 秒ごとの読み直しでカードが組み直されても、書き足した中身を失わない
+        input.addEventListener('input', () => { prefill.text = input.value; });
+        input.value = prefill.text;
+        input.rows = Math.min(12, prefill.text.split('\n').length + 1);
+        input.classList.add('prefilled');
+        card.classList.add('prefilled');
+        setOpen(true);
+        requestAnimationFrame(() => card.scrollIntoView({ block: 'center' }));
+      }
       const skip = kind && !unsure ? subButton('スルー（今後この種類は不要）', 'skip') : null;
       const controls = () => [approve, send, input, skip, ...foot.querySelectorAll('button.half')].filter(Boolean);
 
@@ -1025,6 +1059,7 @@ footer {
       };
       send.addEventListener('click', () => respond('comment'));
       input.addEventListener('keydown', (event) => {
+        if (prefilled) return; // 複数行の回答は Enter で改行する
         if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); respond('comment'); }
       });
       if (skip) skip.addEventListener('click', () => respond('skip'));
@@ -1049,7 +1084,7 @@ footer {
       waiting.className = 'waiting-mac';
       waiting.textContent = unsure ? '受け取りました（数分で消えます）'
         : task.responseText === 'スルー' ? 'スルー済み（数分で消えます）'
-        : kind === 'todo' && task.responseKind === 'approve' ? '済み（次の巡回で片付きます）' : 'Macでの取り込み待ち';
+        : kind === 'todo' && task.responseKind === 'approve' ? '済み（次の巡回で片付きます）' : '開発環境での取り込み待ち';
       foot.append(waiting);
     }
 
@@ -1170,12 +1205,12 @@ footer {
 
     // 上バーの1行は、まず自分が出した依頼の残りを伝える。確認待ちより先に知りたい情報のため。
     $('summary').textContent = requests.length > 0
-      ? `依頼 ${requests.length}件がMac待ち`
+      ? `依頼 ${requests.length}件が開発環境待ち`
       : (active.length === 0
         ? 'いま対応するものはありません'
         : `確認待ち ${active.filter((item) => item.status === 'waiting').length}件`);
 
-    if (requests.length === 0) requestCards.append(emptyNote('Macへ渡す依頼はありません'));
+    if (requests.length === 0) requestCards.append(emptyNote('開発環境へ渡す依頼はありません'));
     if (active.length === 0) activeCards.append(emptyNote('Claudeからの確認はありません'));
 
     renderTargetOptions(items);
@@ -1268,8 +1303,8 @@ footer {
     button.classList.toggle('has', attachments.length > 0);
     $('attach-label').textContent = attachments.length > 0 ? `${attachments.length}枚` : '画像';
     $('compose-hint').innerHTML = attachments.length > 0
-      ? '本文が空なら画像だけをMacへ送ります。Macで「スマホの画像見て」と言うと取り込みます。'
-      : 'Macで <strong>/inbox</strong> と打つと、Claudeがここから読み取ります。';
+      ? '本文が空なら画像だけを開発環境へ送ります。開発環境で「インボックス見て」と頼むと取り込みます。'
+      : '開発環境で「インボックス見て」と頼むと、Claudeがここから読み取ります。';
   }
 
   function pickAttachments(event) {
@@ -1382,7 +1417,7 @@ footer {
         const parts = [long ? `全文${text.length.toLocaleString()}字` : '', batch?.count ? `画像${batch.count}枚` : ''].filter(Boolean);
         toast(`Claudeへの依頼を置きました${parts.length > 0 ? `（${parts.join('・')}）` : ''}${target ? `（${target}）` : ''}${missingNote}`);
       } else {
-        toast(`画像${batch.count}枚をMacへ送りました${missingNote}`);
+        toast(`画像${batch.count}枚を開発環境へ送りました${missingNote}`);
       }
       field.value = '';
       // プロジェクト名は毎回消す。連続で投げる依頼が同じ案件とは限らず、
