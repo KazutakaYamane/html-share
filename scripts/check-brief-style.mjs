@@ -899,9 +899,9 @@ export function imageAspectErrors(html) {
   return [`画像 ${imgs.length} 枚に height 属性があり、CSS で幅だけ縮めているので縦に引き伸ばされる。img の規則に height:auto を足す`];
 }
 
-/** IT用語を自作の日本語へ置き換えた呼び名。毎回同じ指摘を受けているので警告ではなく不合格にする（2026-11-25）。
- *  語の一覧は personal/marp/tools/check-ai-smell.py の「和訳した用語」とそろえる */
-export function coinedTermErrors(html) {
+/** IT用語を自作の日本語へ置き換えた呼び名。
+ *  不合格にすると、書き手が語だけを別の造語へ差し替えて通すので警告に留め、一覧にも語を足さない（2026-12-07 本人判断） */
+export function coinedTermWarnings(html) {
   const text = html.replace(/<(style|script)[\s\S]*?<\/\1>/gi, '').replace(/<[^>]+>/g, ' ');
   const wayaku = text.match(/指紋|記録帳|来歴|読み替え|読み替える|切り口|作り置き|縦に積|横に並ん|積み直|星[型形]|スター型|名前のテーブル|数字のテーブル|取り込みの係|素性の札|見るための窓|試し読み|足し上げ|足し込|事実の表/g);
   return wayaku ? [`IT用語を自作の日本語へ置き換えた呼び名が${wayaku.length}件（例:「${[...new Set(wayaku)].slice(0, 5).join('・')}」）。ハッシュ値・ファクトテーブル・ディメンションテーブル・マテリアライズドビュー・縦持ちへの変換（unpivot）のように、技術用語で書き、やさしい説明は別の文で添える（writing-guide）`] : [];
@@ -947,8 +947,8 @@ export function bareSvgTextErrors(html) {
 
 export function briefIssues(html, file) {
   return {
-    errors: [...checkBriefStyle(html, file), ...figureErrors(html), ...emptyFigureErrors(html), ...narrowFigureErrors(html), ...contextErrors(html, path.resolve(file)), ...nowrapCellErrors(html),...caseHeaderErrors(html, path.resolve(file)), ...missingImages(html, file), ...imageAspectErrors(html), ...coinedTermErrors(html), ...localPathErrors(html), ...cardHeadingErrors(html), ...bareSvgTextErrors(html)],
-    warnings: styleWarnings(html),
+    errors: [...checkBriefStyle(html, file), ...figureErrors(html), ...emptyFigureErrors(html), ...narrowFigureErrors(html), ...contextErrors(html, path.resolve(file)), ...nowrapCellErrors(html),...caseHeaderErrors(html, path.resolve(file)), ...missingImages(html, file), ...imageAspectErrors(html), ...localPathErrors(html), ...cardHeadingErrors(html), ...bareSvgTextErrors(html)],
+    warnings: [...coinedTermWarnings(html), ...styleWarnings(html)],
   };
 }
 
@@ -972,6 +972,7 @@ function main() {
       for (const error of errors) console.error(`  - ${error}`);
     }
     for (const warning of warnings) console.log(`   ⚠ ${warning}`);
+    if (warnings.length) console.log('   ⚠ の文は、言いたいことから文ごと書き直すか削る。語だけを言い換えて消さない。直せない ⚠ は残して載せてよい');
   }
   if (failed) process.exitCode = 1;
 }

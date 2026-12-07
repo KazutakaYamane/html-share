@@ -38,7 +38,7 @@ import { parse as parseYaml } from 'yaml';
 import { refsInTags, replaceRefsInTags } from './html-refs.mjs';
 import { futureDateCandidates, jstToday, parseDues, shortDate } from './stream-dues.mjs';
 import { themeOf } from './stream-theme.mjs';
-import { briefIssues, coinedTermErrors } from './check-brief-style.mjs';
+import { briefIssues, coinedTermWarnings } from './check-brief-style.mjs';
 import { SHARE_ORIGIN } from './share-origin.mjs';
 import { contentRoots, ENGINE_DIR, iconsDir, INSTANCE_DIR, instanceConfig, internalSharing, otherSiteRepo, repoBase, siteTheme, themeFile } from './instance.mjs';
 import { dateOption, decideShare, keepReason, logsCoverRecent, RECENT_DAYS, RETAIN_DAYS, stateIsFresh } from './retention.mjs';
@@ -980,7 +980,7 @@ for (const entry of entries) {
   } else if (mtime >= STYLE_SINCE) {
     // 単体ページ（アプリ型）でも、IT用語を造語に置き換えた文言だけは検査する。体裁の検査から外れていたため、
     // 解説アプリの造語が検査を素通りして本人に見つかった（2026-11-26）
-    const errors = coinedTermErrors(rawHtml);
+    const errors = coinedTermWarnings(rawHtml);
     if (errors.length > 0) styleIssuesNow.push({ relPath, errors });
   }
   if (!htmlsByStream.has(stream)) htmlsByStream.set(stream, []);
