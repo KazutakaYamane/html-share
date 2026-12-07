@@ -253,6 +253,10 @@ export class MyBriefsStack extends Stack {
   public constructor(scope: Construct, id: string, props: MyBriefsStackProps) {
     super(scope, id, props);
     const prefix = props.resourcePrefix ?? 'my-briefs';
+    // cdk.json の context.reservedConcurrency が false なら、Lambda に予約同時実行数を付けない。
+    // 同時実行数の上限が 10 のアカウント（新規アカウントの初期値）では、1 でも予約すると作れないため
+    const reserve = (n: number): number | undefined =>
+      this.node.tryGetContext('reservedConcurrency') === false ? undefined : n;
 
     // ── 配信元（CloudFront からのみ読める非公開バケット） ──────────────
     //
@@ -467,7 +471,7 @@ export class MyBriefsStack extends Stack {
       architecture: lambda.Architecture.ARM_64,
       memorySize: 256,
       timeout: Duration.seconds(15),
-      reservedConcurrentExecutions: 2,
+      reservedConcurrentExecutions: reserve(2),
       tracing: lambda.Tracing.ACTIVE,
       loggingFormat: lambda.LoggingFormat.JSON,
       logGroup: authLogGroup,
@@ -539,7 +543,7 @@ export class MyBriefsStack extends Stack {
       architecture: lambda.Architecture.ARM_64,
       memorySize: 256,
       timeout: Duration.seconds(15),
-      reservedConcurrentExecutions: 2,
+      reservedConcurrentExecutions: reserve(2),
       tracing: lambda.Tracing.ACTIVE,
       loggingFormat: lambda.LoggingFormat.JSON,
       logGroup: reviewLogGroup,
@@ -1137,7 +1141,7 @@ export class MyBriefsStack extends Stack {
         memorySize: 512,
         timeout: Duration.seconds(30),
         // 同時に2つ走ると、古い読み取りで作った一覧があとから上書きすることがある。1つずつ動かす
-        reservedConcurrentExecutions: 1,
+        reservedConcurrentExecutions: reserve(1),
         loggingFormat: lambda.LoggingFormat.JSON,
         logGroup: indexViewLogGroup,
         environment: {
